@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SG 물량-손익 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+:root{--bg-base:#E8EEF5;--text-main:#334155;--text-muted:#64748b;--accent:#38bdf8;--ogk-dark:#041527;--ogk-navy:#002D4B;--ogk-cyan:#009AB8;--ogk-lime:#B8D544;--glass-bg:rgba(255,255,255,.45);--glass-bg-inner:rgba(255,255,255,.6);--glass-border:rgba(255,255,255,.8);--glass-border-inner:rgba(255,255,255,.6);--glass-shadow:0 16px 40px rgba(15,23,42,.08);--blur:blur(20px);--red:#dc2626;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg-base);color:var(--text-main);font-family:'Pretendard Variable','Pretendard',-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;position:relative;padding:24px;}
+.mesh-background{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg-base);}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.6;animation:float 20s infinite ease-in-out alternate;}
+.blob-1{top:-10%;left:-5%;width:50vw;height:50vw;background:var(--ogk-navy);animation-delay:-2s;}
+.blob-2{bottom:-10%;right:-5%;width:40vw;height:40vw;background:var(--ogk-cyan);animation-delay:-5s;}
+.blob-3{top:20%;right:15%;width:30vw;height:30vw;background:var(--ogk-lime);opacity:.4;animation-delay:-8s;}
+.blob-4{bottom:10%;left:20%;width:35vw;height:35vw;background:var(--accent);opacity:.5;animation-delay:-12s;}
+@keyframes float{0%{transform:translate(0,0) scale(1);}50%{transform:translate(5%,5%) scale(1.1);}100%{transform:translate(-5%,-5%) scale(.9);}}
+.glass-container{width:92vw;max-width:1400px;background:var(--glass-bg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--glass-border);border-radius:32px;box-shadow:var(--glass-shadow);padding:40px;position:relative;z-index:10;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.brand{display:flex;flex-direction:column;align-items:flex-start;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15));}
+.brand .logo-img{height:38px;width:auto;margin-bottom:6px;object-fit:contain;}
+.header-meta{text-align:right;font-size:13px;font-weight:500;color:var(--text-main);background:rgba(255,255,255,.5);padding:8px 16px;border-radius:20px;border:1px solid var(--glass-border-inner);}
+.main-title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;background:linear-gradient(135deg,#1e293b,#0f172a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sub-title{font-size:15px;color:var(--text-muted);font-weight:500;margin-top:6px;margin-bottom:22px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px;}
+.inner-card{background:var(--glass-bg-inner);border:1px solid var(--glass-border-inner);border-radius:22px;padding:22px 24px;box-shadow:0 8px 32px rgba(0,0,0,.04);transition:transform .3s,box-shadow .3s;}
+.inner-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.08);background:rgba(255,255,255,.7);}
+.card-label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.card-label i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;}
+.kpi-val{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--ogk-navy);line-height:1;}
+.kpi-val span{font-size:16px;font-weight:600;color:var(--text-muted);}
+.kpi-sub{font-size:12.5px;color:var(--text-muted);margin-top:8px;line-height:1.4;}
+.main-row{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;}
+.sim-panel{background:var(--glass-bg-inner);border:1px solid var(--glass-border-inner);border-radius:22px;padding:26px;box-shadow:0 8px 32px rgba(0,0,0,.04);}
+.sim-q{font-size:15px;font-weight:600;color:var(--text-main);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;}
+.sim-q b{font-size:26px;font-weight:800;color:var(--ogk-dark);letter-spacing:-.02em;}
+input[type=range]{width:100%;height:8px;border-radius:5px;background:linear-gradient(90deg,var(--ogk-cyan),var(--accent));outline:none;-webkit-appearance:none;margin:10px 0 4px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ogk-cyan);box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;}
+.tick{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:2px;}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;}
+.res-box{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:16px 18px;}
+.res-lbl{font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;}
+.res-val{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+.res-val span{font-size:14px;font-weight:600;color:var(--text-muted);}
+.res-note{font-size:11.5px;color:var(--text-muted);margin-top:6px;}
+.chart-card{background:var(--glass-bg-inner);border:1px solid var(--glass-border-inner);border-radius:22px;padding:22px 24px;box-shadow:0 8px 32px rgba(0,0,0,.04);}
+.msg{margin-top:20px;background:rgba(0,45,75,.06);border:1px solid rgba(0,45,75,.15);border-left:5px solid var(--ogk-navy);border-radius:14px;padding:16px 22px;font-size:15px;line-height:1.6;color:var(--text-main);}
+.msg b{color:var(--ogk-dark);font-weight:700;}
+.pos{color:#557a12;}.neg{color:var(--red);}
+.foot{font-size:11.5px;color:var(--text-muted);margin-top:14px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="mesh-background"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div><div class="blob blob-4"></div></div>
+<div class="glass-container">
+<header class="header">
+<div class="brand"><img class="logo-img" src="data:image/png;base64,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" alt="OGK"></div>
+<div class="header-meta">2026. 07 • SG Business Division · S&amp;OP</div>
+</header>
+<h1 class="main-title">물량이 곧 손익 — SG 고정비 구조</h1>
+<p class="sub-title">Why Volume Drives Profit · 고정비는 물량과 무관하게 나간다</p>
+<div class="kpi-row">
+<div class="inner-card"><div class="card-label"><i style="background:var(--ogk-cyan)"></i>월 제조 고정비</div><div class="kpi-val">196<span>백만/월</span></div><div class="kpi-sub">노무+경비 (물량 0이어도 발생)<br>물량이 나눠 짊어지는 비용</div></div>
+<div class="inner-card"><div class="card-label"><i style="background:#d97706"></i>제조 BEP</div><div class="kpi-val">14,028<span>개/월</span></div><div class="kpi-sub">제조원가(재료·외주·노무·경비)<br>이 물량 넘기면 개당 흑자</div></div>
+<div class="inner-card"><div class="card-label"><i style="background:var(--ogk-lime)"></i>생산능력</div><div class="kpi-val">15,400<span>개/월</span></div><div class="kpi-sub">일 700 set · 설비 3대<br>제조BEP를 넘어서는 능력</div></div>
+<div class="inner-card"><div class="card-label"><i style="background:var(--accent)"></i>판가 / 공헌이익</div><div class="kpi-val">35,621<span>원</span></div><div class="kpi-sub">단위변동비 21,672원<br>공헌이익 13,949원/개</div></div>
+</div>
+<div class="main-row">
+<div class="sim-panel">
+<div class="sim-q"><span>월 생산 물량</span><b id="qv">10,000<span style="font-size:15px;color:var(--text-muted)">개</span></b></div>
+<input type="range" id="q" min="4000" max="24000" step="500" value="10000">
+<div class="tick"><span>4천</span><span>제조BEP 14,028</span><span>2.4만</span></div>
+<div class="result">
+<div class="res-box"><div class="res-lbl">제조 단위원가</div><div class="res-val" id="uc">-</div><div class="res-note" id="ucn">판가 35,621원 대비</div></div>
+<div class="res-box"><div class="res-lbl">제조 손익 (월)</div><div class="res-val" id="pl">-</div><div class="res-note">공헌이익 × 물량 − 제조고정비 196백만</div></div>
+<div class="res-box"><div class="res-lbl">개당 고정비 부담</div><div class="res-val" id="fc">-</div><div class="res-note">제조고정비 196백만 ÷ 물량</div></div>
+<div class="res-box"><div class="res-lbl">BEP 대비</div><div class="res-val" id="bep">-</div><div class="res-note">제조BEP 14,028개 기준</div></div>
+</div>
+</div>
+<div class="chart-card">
+<div class="card-label"><i style="background:var(--ogk-navy)"></i>물량 → 제조 단위원가 곡선</div>
+<svg id="chart" viewBox="0 0 560 300" style="width:100%;height:auto;"></svg>
+<div style="display:flex;gap:20px;font-size:11.5px;color:var(--text-muted);margin-top:8px"><span><b style="color:#009AB8">■</b> 제품 1개당 값 21,672원(변동비)</span><span><b style="color:#d97706">■</b> 고정비 몫 · 물량이 나눔</span></div>
+</div>
+</div>
+<div class="chart-card" style="margin-top:20px">
+<div class="card-label"><i style="background:#7cb342"></i>월별 제조비용 구조 · 고정비는 물량이 적어도 그대로 (2025.1~2026.5) — 막대에 마우스</div>
+<svg id="bars" viewBox="0 0 900 250" style="width:100%;height:auto"></svg>
+<div style="display:flex;gap:18px;font-size:11.5px;color:var(--text-muted);margin:4px 0 2px"><span><b style="color:#94a3b8">■</b> 고정비 196백만 (매월 동일)</span><span><b style="color:#009AB8">■</b> 변동비 (물량 비례)</span><span><b style="color:#557a12">◆</b> 매출 (초록=흑자 / <b style="color:#dc2626">◆</b>=적자)</span></div>
+<div id="mdet" style="margin-top:10px;font-size:13.5px;color:var(--text-main);background:rgba(255,255,255,.5);border-radius:12px;padding:11px 16px"></div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="foot">기준: BEP검증모델(260708, 25.1~26.5 생산원가 회귀 n=16) · 판가 35,621원(OEM 실측) · 공헌이익 13,949원/개. 제조BEP = 제조고정비 ÷ 공헌이익 = 14,028개/월. 생산능력: 15,400개/월 (일 700 set·설비 3대, 생산현황 파일 기준). ※ 제조BEP는 제조원가(재료·외주·노무·경비) 기준 — 물량이 이 선을 넘으면 제조원가는 흑자. 물량 확보가 최우선.</div>
+</div>
+<script>
+var P=35621,v=21672.08,cm=13948.92,FC=195670539,BEP=14028,CAPA=15400;
+var MD=[["25.1",11323],["25.2",17100],["25.3",5940],["25.4",4245],["25.5",26116],["25.6",5692],["25.7",3874],["25.8",900],["25.9",7735],["25.10",3958],["25.11",18118],["25.12",31785],["26.1",4203],["26.2",20057],["26.3",18043],["26.4",12525],["26.5",7141]];
+var defMd='<b>고정비 196백만은 매달 똑같이 발생</b> — 물량 적은 달은 매출이 고정비도 못 덮어 적자. 17개월 중 <b style="color:#dc2626">11개월 적자</b>, 누적 −554백만.';
+var q=document.getElementById('q');
+function won(n){return Math.round(n).toLocaleString('ko-KR');}
+function draw(cur){
+ var qmin=4000,qmax=24000, ymax=v+FC/qmin;
+ function X(q){return 48+(q-qmin)/(qmax-qmin)*484;}
+ function Y(c){return 24+(1-c/ymax)*220;}
+ function curve(){var p='';for(var q=qmin;q<=qmax;q+=400){p+=X(q).toFixed(1)+','+Y(v+FC/q).toFixed(1)+' ';}return p;}
+ var s='';
+ // 변동비 영역(평평)
+ s+='<polygon points="'+X(qmin).toFixed(1)+','+Y(0).toFixed(1)+' '+X(qmax).toFixed(1)+','+Y(0).toFixed(1)+' '+X(qmax).toFixed(1)+','+Y(v).toFixed(1)+' '+X(qmin).toFixed(1)+','+Y(v).toFixed(1)+'" fill="#009AB8" opacity="0.16"/>';
+ // 고정비 영역(물량따라 얇아짐)
+ s+='<polygon points="'+curve()+X(qmax).toFixed(1)+','+Y(v).toFixed(1)+' '+X(qmin).toFixed(1)+','+Y(v).toFixed(1)+'" fill="#d97706" opacity="0.22"/>';
+ s+='<line x1="'+X(qmin).toFixed(1)+'" y1="'+Y(v).toFixed(1)+'" x2="'+X(qmax).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="#009AB8" stroke-width="1.2"/>';
+ s+='<polyline points="'+curve()+'" fill="none" stroke="#002D4B" stroke-width="2.5"/>';
+ // 판가선
+ s+='<line x1="'+X(qmin).toFixed(1)+'" y1="'+Y(P).toFixed(1)+'" x2="'+X(qmax).toFixed(1)+'" y2="'+Y(P).toFixed(1)+'" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>';
+ s+='<text x="'+X(20500).toFixed(1)+'" y="'+(Y(P)-6).toFixed(1)+'" fill="#dc2626" font-size="10.5" font-weight="700" text-anchor="end">판가 35,621 · 곡선이 위로 넘으면 적자</text>';
+ // 영역 라벨
+ // 수직선
+ s+='<line x1="'+X(BEP).toFixed(1)+'" y1="24" x2="'+X(BEP).toFixed(1)+'" y2="244" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,4"/>';
+ s+='<text x="'+(X(BEP)+3).toFixed(1)+'" y="20" fill="#d97706" font-size="10" font-weight="700">제조BEP 14,028</text>';
+ // 현재점
+ var uc=v+FC/cur;s+='<circle cx="'+X(cur).toFixed(1)+'" cy="'+Y(uc).toFixed(1)+'" r="6.5" fill="#009AB8" stroke="#fff" stroke-width="2.5"/>';
+ s+='<text x="'+X(cur).toFixed(1)+'" y="'+(Y(uc)-11).toFixed(1)+'" fill="#002D4B" font-size="12" font-weight="800" text-anchor="middle">'+won(uc)+'원</text>';
+ // x축
+ s+='<line x1="'+X(qmin).toFixed(1)+'" y1="'+Y(0).toFixed(1)+'" x2="'+X(qmax).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="#cbd5e1"/>';
+ s+='<text x="'+X(qmin).toFixed(1)+'" y="264" fill="#64748b" font-size="10">4천</text><text x="'+X(qmax).toFixed(1)+'" y="264" fill="#64748b" font-size="10" text-anchor="end">2.4만</text>';
+ s+='<text x="'+X(14000).toFixed(1)+'" y="282" fill="#64748b" font-size="10.5" text-anchor="middle">월 생산 물량 (개)</text>';
+ document.getElementById('chart').innerHTML=s;
+}
+function upd(){
+ var Q=+q.value;
+ document.getElementById('qv').innerHTML=won(Q)+'<span style="font-size:15px;color:var(--text-muted)">개</span>';
+ var uc=v+FC/Q, fc=FC/Q, pl=cm*Q-FC;
+ var ucE=document.getElementById('uc');ucE.innerHTML=won(uc)+'<span>원</span>';
+ ucE.className='res-val '+(uc>P?'neg':'pos');
+ document.getElementById('ucn').innerHTML=uc>P?('판가보다 '+won(uc-P)+'원 높음 → 적자'):('판가보다 '+won(P-uc)+'원 낮음 → 흑자');
+ var plE=document.getElementById('pl');plE.innerHTML=(pl<0?'−':'+')+won(Math.abs(pl)/1e6)+'<span>백만</span>';plE.className='res-val '+(pl<0?'neg':'pos');
+ document.getElementById('fc').innerHTML=won(fc)+'<span>원</span>';
+ var d=Q-BEP;var bE=document.getElementById('bep');bE.innerHTML=(d<0?'−':'+')+won(Math.abs(d))+'<span>개</span>';bE.className='res-val '+(d<0?'neg':'pos');
+ var m;
+ if(Q<BEP)m='<b>물량 '+won(Q)+'개 → 제조원가가 판가를 넘어 적자.</b> 고정비 196백만을 적은 물량이 나눠 지다 보니 개당 '+won(fc)+'원씩 실립니다. 제조BEP(14,028개)까지 '+won(BEP-Q)+'개 더 채우면 흑자로 돌아섭니다.';
+ else m='<b>물량 '+won(Q)+'개 → 제조원가가 판가 아래, 흑자.</b> 고정비를 '+won(Q)+'개가 나눠 져 개당 부담이 '+won(fc)+'원까지 내려왔습니다. 물량이 늘수록 개당 부담은 더 내려갑니다.';
+  document.getElementById('msg').innerHTML=m;
+ draw(Q);
+}
+function bars(){
+ var W=838,H=200,x0=42,n=MD.length,gap=W/n,bw=gap*0.56, ymax=1200e6;
+ function BY(val){return H-(val/ymax)*(H-16);}
+ var s='', yF=BY(FC);
+ for(var i=0;i<n;i++){
+  var q=MD[i][1], vc=q*v, tot=FC+vc, rev=q*P;
+  var xc=x0+gap*i+(gap-bw)/2;
+  // 고정비(하단, 매월 동일)
+  s+='<rect x="'+xc.toFixed(1)+'" y="'+yF.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(H-yF).toFixed(1)+'" fill="#94a3b8" onmouseover="mo('+i+')" onmouseout="mout()" style="cursor:pointer"/>';
+  // 변동비(그 위)
+  var yV=BY(tot);
+  s+='<rect x="'+xc.toFixed(1)+'" y="'+yV.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(yF-yV).toFixed(1)+'" fill="#009AB8" onmouseover="mo('+i+')" onmouseout="mout()" style="cursor:pointer"/>';
+  // 매출 마커(다이아몬드)
+  var yR=BY(rev), col=rev>=tot?'#557a12':'#dc2626', cx=xc+bw/2;
+  s+='<path d="M'+cx.toFixed(1)+' '+(yR-5).toFixed(1)+' l5 5 l-5 5 l-5 -5 z" fill="'+col+'"/>';
+  s+='<text x="'+cx.toFixed(1)+'" y="'+(H+13)+'" fill="#64748b" font-size="8" text-anchor="middle">'+MD[i][0]+'</text>';
+ }
+ // 고정비 상단 점선(매월 동일 강조)
+ s+='<line x1="'+x0+'" y1="'+yF.toFixed(1)+'" x2="'+(x0+W)+'" y2="'+yF.toFixed(1)+'" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>';
+ s+='<text x="'+(x0+2)+'" y="'+(yF-4).toFixed(1)+'" fill="#475569" font-size="9.5" font-weight="700">고정비 196백만 — 물량과 무관하게 매달 여기까지</text>';
+ // 제조BEP 상단 점선(손익분기: 총비용=매출 균형 수준 ≈500백만)
+ var yBEP=BY(FC+v*BEP);
+ s+='<line x1="'+x0+'" y1="'+yBEP.toFixed(1)+'" x2="'+(x0+W)+'" y2="'+yBEP.toFixed(1)+'" stroke="#d97706" stroke-width="1.3" stroke-dasharray="6,4"/>';
+ s+='<text x="412" y="'+(yBEP-5).toFixed(1)+'" fill="#b45309" font-size="9.5" font-weight="700" text-anchor="middle">제조BEP 손익분기 ≈500백만 · ◆이 선 위면 흑자</text>';
+ s+='<line x1="'+x0+'" y1="'+H+'" x2="'+(x0+W)+'" y2="'+H+'" stroke="#cbd5e1"/>';
+ document.getElementById('bars').innerHTML=s;
+ document.getElementById('mdet').innerHTML=defMd;
+}
+function mo(i){var q=MD[i][1],rev=q*P/1e6,tot=(FC+q*v)/1e6,pl=rev-tot;document.getElementById('mdet').innerHTML='<b>'+MD[i][0]+'</b> · 물량 '+won(q)+'개 &nbsp;|&nbsp; 매출 '+won(rev)+'백만 − 총비용 '+won(tot)+'백만(고정196+변동'+won(tot-196)+') = 제조손익 <b style="color:'+(pl<0?'#dc2626':'#557a12')+'">'+(pl<0?'−':'+')+won(Math.abs(pl))+'백만</b>';}
+function mout(){document.getElementById('mdet').innerHTML=defMd;}
+bars();
+q.addEventListener('input',upd);upd();
+</script>
+</body>
+</html>
